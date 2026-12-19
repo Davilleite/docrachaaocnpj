@@ -232,6 +232,11 @@ section{position:relative}
 footer{padding:34px 0 40px;border-top:1px solid var(--linha);background:var(--marinho-2);text-align:center;color:var(--creme-60);font-size:13px}
 footer .logo{font-size:14px;margin-bottom:10px}
 footer p{margin:0}
+footer .priv{margin-top:10px;font-size:12px}footer .priv button{font:inherit;color:var(--creme-80);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.cookies{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-width:640px;margin:0 auto;background:var(--marinho-3);color:var(--creme);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;box-shadow:0 18px 40px -12px rgba(0,0,0,.7);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:14px;line-height:1.45}
+.cookies[hidden]{display:none}.cookies p{margin:0;flex:1 1 260px}.cookies a{color:var(--creme);text-decoration:underline}
+.cookies .acoes{display:flex;gap:8px}.cookies button{font:600 14px var(--f-texto);border-radius:8px;padding:9px 16px;cursor:pointer}
+.cookies .sim{background:var(--ambar);color:var(--marinho);border:0}.cookies .nao{background:none;color:var(--creme);border:1px solid rgba(250,246,238,.4)}footer .priv a{color:var(--creme-80);text-decoration:underline;text-underline-offset:2px}
 
 /* entrada suave das dobras (só com JS; conteúdo visível sem ele) */
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
@@ -266,18 +271,6 @@ footer p{margin:0}
   .passos{--prog:1!important}
 }
 </style>
-<!-- Meta Pixel: Pixel Do Crachá ao CNPJ (1679648880304659) -->
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','1679648880304659');
-fbq('track','PageView');
-fbq('track','ViewContent',{content_name:'E-book Do Crachá ao CNPJ',content_type:'product',content_ids:['9252685'],value:37,currency:'BRL'});
-</script>
-<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1679648880304659&ev=PageView&noscript=1"></noscript>
 </head>
 <body>
 
@@ -527,14 +520,49 @@ fbq('track','ViewContent',{content_name:'E-book Do Crachá ao CNPJ',content_type
   <div class="wrap">
     <span class="logo" aria-label="Do Crachá ao CNPJ">Do Crachá<svg class="seta" viewBox="0 0 42 18" aria-hidden="true"><path d="M1 9h37M31 2l7 7-7 7" fill="none" stroke="#F2A900" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>ao CNPJ</span>
     <p>Do Crachá ao CNPJ · 2026</p>
+    <p class="priv">Se você aceitar, esta página usa cookies da Meta para medir os anúncios. <a href="privacidade.html">Política de privacidade</a> · <button type="button" id="mudar-cookies">Mudar escolha de cookies</button></p>
   </div>
 </footer>
+<div class="cookies" id="cookies" role="dialog" aria-label="Aviso de cookies" hidden>
+  <p>Usamos cookies da Meta para medir os anúncios desta página. <a href="privacidade.html">Política de privacidade</a></p>
+  <div class="acoes"><button type="button" class="nao" id="cookies-nao">Recusar</button><button type="button" class="sim" id="cookies-sim">Aceitar</button></div>
+</div>
 
 <script>
 /* ---------- CONFIG ----------
    hotmart: cole aqui o link do checkout da Hotmart. Vazio = os botões ficam em "#" (prévia).
-   Pixel (no <head>): PageView, ViewContent e CliqueCheckout. As UTMs da visita vão junto para o checkout. */
+   Pixel: só liga depois do "Aceitar" na faixa de cookies (PageView, ViewContent e CliqueCheckout).
+   As UTMs da visita vão junto para o checkout. */
 var CONFIG = { hotmart: "https://pay.hotmart.com/U108952132X?checkoutMode=10" };
+
+/* ---------- COOKIES E PIXEL ----------
+   Escolha guardada no navegador (dcc_cookies = "sim" ou "nao"). Sem "sim", o pixel não carrega. */
+(function () {
+  var CHAVE = "dcc_cookies", PIXEL = "1679648880304659", d = document;
+  var faixa = d.getElementById("cookies");
+  function le() { try { return localStorage.getItem(CHAVE); } catch (e) { return null; } }
+  function grava(v) { try { localStorage.setItem(CHAVE, v); } catch (e) {} }
+  function ligaPixel() {
+    if (window.fbq) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    d,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq("init", PIXEL);
+    fbq("track", "PageView");
+    fbq("track", "ViewContent", { content_name: "E-book Do Crachá ao CNPJ", content_type: "product", content_ids: ["9252685"], value: 37, currency: "BRL" });
+  }
+  function escolhe(v) {
+    grava(v); faixa.hidden = true;
+    if (v === "sim") ligaPixel();
+    else if (window.fbq) { fbq("consent", "revoke"); location.reload(); }
+  }
+  d.getElementById("cookies-sim").addEventListener("click", function () { escolhe("sim"); });
+  d.getElementById("cookies-nao").addEventListener("click", function () { escolhe("nao"); });
+  d.getElementById("mudar-cookies").addEventListener("click", function () { faixa.hidden = false; });
+  if (le() === "sim") ligaPixel(); else if (le() !== "nao") faixa.hidden = false;
+})();
 
 (function () {
   var d = document, de = d.documentElement;
